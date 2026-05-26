@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Meu Perfil — Caixinha{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex align-items-center gap-3 mb-4">
+      <div class="kpi-icon bg-red position-static" style="position:relative; width:60px; height:60px; font-size:1.6rem;">
+        <i class="bi bi-person-circle"></i>
+      </div>
+      <div>
+        <h2 class="mb-0">Meu Perfil</h2>
+        <small class="text-muted">Atualize seus dados pessoais e senha de acesso</small>
+      </div>
+    </div>
+
+    <!-- Resumo da conta -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <small class="text-muted text-uppercase fw-bold" style="letter-spacing:.5px;">Login</small>
+            <div class="fw-semibold">{{ user.username }}</div>
+          </div>
+          <div class="col-md-4">
+            <small class="text-muted text-uppercase fw-bold" style="letter-spacing:.5px;">Perfil</small>
+            <div>
+              {% if user.role == 'admin' %}
+                <span class="badge bg-danger"><i class="bi bi-shield-lock"></i> Administrador</span>
+              {% elif user.role == 'financeiro' %}
+                <span class="badge bg-primary"><i class="bi bi-wallet2"></i> Financeiro</span>
+              {% else %}
+                <span class="badge bg-secondary"><i class="bi bi-eye"></i> Visualizador</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <small class="text-muted text-uppercase fw-bold" style="letter-spacing:.5px;">Status</small>
+            <div>
+              {% if user.is_active_flag %}
+                <span class="badge bg-success">Ativo</span>
+              {% else %}
+                <span class="badge bg-secondary">Inativo</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        <small class="text-muted d-block mt-3">
+          <i class="bi bi-info-circle"></i> Login e perfil só podem ser alterados pelo administrador.
+        </small>
+      </div>
+    </div>
+
+    <!-- Dados pessoais -->
+    <form method="post">
+      <div class="card mb-4">
+        <div class="card-header bg-white"><strong><i class="bi bi-person-vcard"></i> Dados pessoais</strong></div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Nome</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                <input name="name" class="form-control" required value="{{ user.name }}">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">E-mail</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input name="email" type="email" class="form-control" value="{{ user.email or '' }}">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trocar senha -->
+      <div class="card mb-4">
+        <div class="card-header bg-white">
+          <strong><i class="bi bi-key"></i> Alterar senha</strong>
+          <small class="text-muted ms-2">opcional — preencha apenas se quiser trocar</small>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-12">
+              <label class="form-label fw-semibold">Senha atual</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input name="current_password" type="password" class="form-control"
+                       autocomplete="current-password" placeholder="confirme sua senha atual">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Nova senha</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+                <input name="new_password" type="password" class="form-control"
+                       autocomplete="new-password" minlength="4" placeholder="mínimo 4 caracteres">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Confirmar nova senha</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+                <input name="confirm_password" type="password" class="form-control"
+                       autocomplete="new-password" placeholder="repita a nova senha">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-save"></i> Salvar alterações</button>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

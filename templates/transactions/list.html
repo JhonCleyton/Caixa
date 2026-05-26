@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Lançamentos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0"><i class="bi bi-list-ul"></i> Lançamentos</h2>
+  {% if current_user.can_edit %}
+  <a href="{{ url_for('transactions.create') }}" class="btn btn-success">
+    <i class="bi bi-plus-circle"></i> Novo Lançamento
+  </a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label small">Data inicial</label>
+        <input type="date" name="start" value="{{ filters.get('start','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Data final</label>
+        <input type="date" name="end" value="{{ filters.get('end','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Centro de Custo</label>
+        <select name="cost_center_id" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          {% for c in cost_centers %}
+            <option value="{{ c.id }}" {% if filters.get('cost_center_id')|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Tipo</label>
+        <select name="type" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          <option value="in" {% if filters.get('type')=='in' %}selected{% endif %}>Entrada</option>
+          <option value="out" {% if filters.get('type')=='out' %}selected{% endif %}>Saída</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Buscar</label>
+        <input name="q" value="{{ filters.get('q','') }}" class="form-control form-control-sm" placeholder="descrição, NF, OC...">
+      </div>
+      <div class="col-md-12 d-flex gap-2">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="pending" value="1" id="pending" {% if filters.get('pending')=='1' %}checked{% endif %}>
+          <label class="form-check-label small" for="pending">Apenas pendentes de acerto</label>
+        </div>
+        <div class="ms-auto">
+          <button class="btn btn-sm btn-primary"><i class="bi bi-funnel"></i> Filtrar</button>
+          <a href="{{ url_for('transactions.index') }}" class="btn btn-sm btn-outline-secondary">Limpar</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="d-flex gap-3 mb-3">
+  <span class="badge bg-success-subtle text-success-emphasis fs-6">Entradas: {{ total_in|brl }}</span>
+  <span class="badge bg-danger-subtle text-danger-emphasis fs-6">Saídas: {{ total_out|brl }}</span>
+  <span class="badge bg-primary-subtle text-primary-emphasis fs-6">Saldo período: {{ (total_in - total_out)|brl }}</span>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Data</th><th>Descrição</th><th>Centro de Custo</th>
+          <th>Emissão</th><th>NF</th><th>OC</th>
+          <th class="text-end">Entrada</th><th class="text-end">Saída</th>
+          <th>Acerto</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in items %}
+        <tr class="{% if t.cost_center.is_ovos %}table-warning{% endif %}">
+          <td>{{ t.date|br_date }}</td>
+          <td>
+            {{ t.description }}
+            {% if t.notes %}<i class="bi bi-chat-left-text text-muted" title="{{ t.notes }}"></i>{% endif %}
+          </td>
+          <td>
+            {% if t.cost_center.is_ovos %}
+              <span class="badge bg-warning text-dark"><i class="bi bi-egg-fill"></i> OVOS</span>
+            {% else %}
+              {{ t.cost_center.name }}
+            {% endif %}
+          </td>
+          <td>{{ t.issue_date|br_date }}</td>
+          <td>{{ t.nf or '' }}</td>
+          <td>{{ t.purchase_order or '' }}</td>
+          <td class="text-end text-success">{% if t.type=='in' %}{{ t.effective_amount|brl }}{% endif %}</td>
+          <td class="text-end text-danger">{% if t.type=='out' %}{{ t.effective_amount|brl }}{% endif %}</td>
+          <td>
+            {% if t.type == 'out' %}
+              {% if t.settled %}
+                {% if t.settlement_adjustment and t.settlement_adjustment > 0 %}
+                  <span class="badge bg-info">Devol. {{ t.settlement_adjustment|brl }}</span>
+                {% elif t.settlement_adjustment and t.settlement_adjustment < 0 %}
+                  <span class="badge bg-secondary">Reemb. {{ (-t.settlement_adjustment)|brl }}</span>
+                {% else %}
+                  <span class="badge bg-success">Acertado</span>
+                {% endif %}
+              {% elif t.needs_settlement %}
+                {% if current_user.can_edit %}
+                  <a href="{{ url_for('transactions.settle', tx_id=t.id) }}" class="badge text-decoration-none bg-warning text-dark">Acertar</a>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pendente</span>
+                {% endif %}
+              {% endif %}
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if current_user.can_edit %}
+            <div class="btn-group btn-group-sm">
+              <a href="{{ url_for('transactions.edit', tx_id=t.id) }}" class="btn btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
+              {% if t.type=='out' and t.settled %}
+                <form method="post" action="{{ url_for('transactions.unsettle', tx_id=t.id) }}" onsubmit="return confirm('Desfazer acerto?')">
+                  <button class="btn btn-outline-secondary" title="Desfazer acerto"><i class="bi bi-arrow-counterclockwise"></i></button>
+                </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('transactions.delete', tx_id=t.id) }}" onsubmit="return confirm('Excluir lançamento?')">
+                <button class="btn btn-outline-danger" title="Excluir"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">Nenhum lançamento encontrado</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

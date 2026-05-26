@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}404{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="display-1">404</h1>
+  <p class="lead">Página não encontrada.</p>
+  <a href="{{ url_for('main.landing') }}" class="btn btn-primary">Voltar</a>
+</div>
+{% endblock %}

@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Caixinha · Galinhas Qdelícia — Controle Financeiro Inteligente{% endblock %}
+{% block main_class %}{% endblock %}
+{% block content %}
+
+<!-- ============== NAV PÚBLICO ============== -->
+<nav class="navbar navbar-expand-lg brand-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('main.landing') }}">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Galinhas Qdelícia">
+      <span>Caixinha</span>
+    </a>
+    <div class="ms-auto">
+      <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">
+        <i class="bi bi-box-arrow-in-right"></i> Entrar
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============== HERO ============== -->
+<section class="brand-hero">
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="pill mb-3"><i class="bi bi-stars text-warning"></i> Sistema oficial da Galinhas Qdelícia</span>
+        <h1 class="display-3 mb-3">
+          Controle do <span style="color: #FFD54F;">Caixinha</span><br>
+          em um clique.
+        </h1>
+        <p class="lead mb-4" style="max-width: 580px;">
+          Lançamentos, centros de custo, acerto de contas, relatórios, gráficos e auditoria total —
+          tudo numa plataforma feita para o ritmo da empresa que é
+          <strong style="color:#FFD54F;">gostosa até no nome!</strong>
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('auth.login') }}" class="btn btn-cta">
+            <i class="bi bi-box-arrow-in-right"></i> Acessar Sistema
+          </a>
+          <a href="#recursos" class="btn btn-ghost">
+            <i class="bi bi-info-circle"></i> Conhecer Recursos
+          </a>
+        </div>
+
+        <div class="row mt-5 g-4">
+          <div class="col-4">
+            <div class="fs-3 fw-bold" style="color:#FFD54F;">100%</div>
+            <small class="text-white-50">Auditado</small>
+          </div>
+          <div class="col-4">
+            <div class="fs-3 fw-bold" style="color:#FFD54F;">3</div>
+            <small class="text-white-50">Perfis de acesso</small>
+          </div>
+          <div class="col-4">
+            <div class="fs-3 fw-bold" style="color:#FFD54F;">24/7</div>
+            <small class="text-white-50">Disponível</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <small class="text-muted text-uppercase fw-bold" style="letter-spacing:1px;">
+              <i class="bi bi-wallet2"></i> Saldo atual
+            </small>
+            <span class="badge bg-success">Atualizado</span>
+          </div>
+          <div class="display-5 fw-bold mb-3" style="color: var(--brand-red);">R$ 5.000,00</div>
+          <div class="d-flex gap-2 mb-3">
+            <div class="flex-fill p-3 rounded-3" style="background:#e8f5e9;">
+              <small class="text-success d-block fw-bold"><i class="bi bi-arrow-down-circle"></i> Entradas</small>
+              <strong class="fs-5 text-success">R$ 8.500,00</strong>
+            </div>
+            <div class="flex-fill p-3 rounded-3" style="background:#fdecec;">
+              <small class="d-block fw-bold" style="color: var(--brand-red);"><i class="bi bi-arrow-up-circle"></i> Saídas</small>
+              <strong class="fs-5" style="color: var(--brand-red);">R$ 3.500,00</strong>
+            </div>
+          </div>
+          <div class="p-3 rounded-3" style="background: #fff8e7; border: 1px dashed var(--brand-yellow);">
+            <small class="fw-bold" style="color:#8B6500;">
+              <i class="bi bi-egg-fill text-warning"></i> Centro de custo OVOS — destaque especial
+            </small>
+            <div class="fs-5 fw-bold" style="color:#8B6500;">R$ 6.200,00</div>
+          </div>
+          <small class="text-muted d-block mt-3 text-center">prévia ilustrativa</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- onda decorativa -->
+  <svg style="display:block; margin-top:-1px;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 80" preserveAspectRatio="none">
+    <path fill="#f6f4ef" d="M0,80 L0,32 C240,80 480,0 720,16 C960,32 1200,80 1440,40 L1440,80 Z"/>
+  </svg>
+</section>
+
+<!-- ============== RECURSOS ============== -->
+<section id="recursos" class="py-5">
+  <div class="container py-4">
+    <div class="text-center mb-5">
+      <span class="pill mb-3" style="background:#fff8e7; border-color:var(--brand-yellow); color:#8B6500;">
+        <i class="bi bi-grid-3x3-gap-fill" style="color: var(--brand-red);"></i> Tudo o que você precisa
+      </span>
+      <h2 class="section-title d-block">Recursos do Sistema</h2>
+      <p class="text-muted mx-auto" style="max-width: 640px;">
+        Uma plataforma completa para gerenciar o caixinha físico da empresa
+        com profissionalismo e segurança.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feat-icon"><i class="bi bi-receipt"></i></div>
+          <h5>Lançamentos Completos</h5>
+          <p class="text-muted mb-0">Data, descrição, centro de custo, NF, ordem de compra, emissão, observações — tudo em um único lugar.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card alt">
+          <div class="feat-icon"><i class="bi bi-cash-coin"></i></div>
+          <h5>Acerto de Contas</h5>
+          <p class="text-muted mb-0">Devolução ou reembolso: o sistema recalcula automaticamente o saldo e mantém o histórico do ajuste.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feat-icon"><i class="bi bi-egg-fill"></i></div>
+          <h5>OVOS em Destaque</h5>
+          <p class="text-muted mb-0">Principal fonte de receita do caixinha aparece destacada em listas, relatórios, impressão e planilhas.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card alt">
+          <div class="feat-icon"><i class="bi bi-bar-chart-line"></i></div>
+          <h5>Relatórios & Gráficos</h5>
+          <p class="text-muted mb-0">Filtros por período, centro de custo e tipo, com gráficos interativos e cards de totais.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feat-icon"><i class="bi bi-file-earmark-excel"></i></div>
+          <h5>Excel & Impressão</h5>
+          <p class="text-muted mb-0">Exporte para planilha com abas separadas (incluindo OVOS) ou imprima um relatório formal pronto para assinatura.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card alt">
+          <div class="feat-icon"><i class="bi bi-shield-check"></i></div>
+          <h5>Auditoria Total</h5>
+          <p class="text-muted mb-0">Cada ação é registrada com usuário, data, hora, IP e payload — rastreabilidade absoluta.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== PERFIS / COMO FUNCIONA ============== -->
+<section class="section-soft py-5">
+  <div class="container py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <span class="pill mb-3" style="background:#fdecec; border-color:#f5b9c0; color:var(--brand-red);">
+          <i class="bi bi-people-fill"></i> Controle de acesso
+        </span>
+        <h2 class="section-title d-block">Três perfis, uma <br>plataforma segura</h2>
+        <p class="text-muted">Cada pessoa enxerga e faz exatamente o que precisa — nada além disso.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-md-12">
+            <div class="card border-0">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-red position-static" style="position:relative;width:48px;height:48px;font-size:1.2rem;"><i class="bi bi-shield-lock"></i></div>
+                <div>
+                  <h6 class="mb-1 fw-bold">Administrador</h6>
+                  <small class="text-muted">Acesso total: lançamentos, centros de custo, relatórios, usuários e auditoria completa.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="card border-0">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-gold position-static" style="position:relative;width:48px;height:48px;font-size:1.2rem;"><i class="bi bi-wallet2"></i></div>
+                <div>
+                  <h6 class="mb-1 fw-bold">Financeiro</h6>
+                  <small class="text-muted">Lança, edita, faz acertos e gera relatórios. Não acessa usuários nem auditoria.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="card border-0">
+              <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon bg-dark position-static" style="position:relative;width:48px;height:48px;font-size:1.2rem;"><i class="bi bi-eye"></i></div>
+                <div>
+                  <h6 class="mb-1 fw-bold">Visualizador</h6>
+                  <small class="text-muted">Apenas leitura: consulta dashboard, lançamentos, relatórios e usa todos os filtros.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============== CTA FINAL ============== -->
+<section class="py-5 brand-hero" style="padding: 4rem 0;">
+  <div class="container text-center position-relative">
+    <div class="hero-logo mb-4">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Galinhas Qdelícia">
+    </div>
+    <h2 class="display-5 fw-bold mb-3">Pronto para organizar o caixinha?</h2>
+    <p class="lead mb-4" style="max-width: 620px; margin: 0 auto;">
+      Entre no sistema e tenha controle total — do menor pagamento à movimentação dos ovos.
+    </p>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-cta">
+      <i class="bi bi-box-arrow-in-right"></i> Entrar no Sistema
+    </a>
+  </div>
+</section>
+
+{% endblock %}

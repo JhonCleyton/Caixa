@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Usuários{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-people"></i> Usuários</h2>
+  <a href="{{ url_for('users.create') }}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Novo Usuário</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>Login</th><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for u in items %}
+        <tr>
+          <td><strong>{{ u.username }}</strong></td>
+          <td>{{ u.name }}</td>
+          <td>{{ u.email or '' }}</td>
+          <td>
+            {% if u.role == 'admin' %}
+              <span class="badge bg-danger"><i class="bi bi-shield-lock"></i> {{ role_labels[u.role] }}</span>
+            {% elif u.role == 'financeiro' %}
+              <span class="badge bg-primary"><i class="bi bi-wallet2"></i> {{ role_labels[u.role] }}</span>
+            {% else %}
+              <span class="badge bg-secondary"><i class="bi bi-eye"></i> {{ role_labels[u.role] }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active_flag %}
+              <span class="badge bg-success">Ativo</span>
+            {% else %}
+              <span class="badge bg-secondary">Inativo</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="btn-group btn-group-sm">
+              <a class="btn btn-outline-primary" href="{{ url_for('users.edit', user_id=u.id) }}"><i class="bi bi-pencil"></i></a>
+              {% if u.id != current_user.id %}
+              <form method="post" action="{{ url_for('users.delete', user_id=u.id) }}" onsubmit="return confirm('Excluir usuário {{ u.username }}?')">
+                <button class="btn btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="alert alert-info mt-3 small">
+  <strong>Perfis:</strong>
+  <ul class="mb-0">
+    <li><span class="badge bg-danger">Administrador</span> — acesso total, gerencia usuários e auditoria.</li>
+    <li><span class="badge bg-primary">Financeiro</span> — lança, edita e gera relatórios. Não cria usuários nem vê auditoria.</li>
+    <li><span class="badge bg-secondary">Visualizador</span> — somente leitura: vê painel, lançamentos, relatórios e usa filtros.</li>
+  </ul>
+</div>
+{% endblock %}

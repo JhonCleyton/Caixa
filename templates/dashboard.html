@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Caixinha{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+  <div>
+    {% if current_user.can_edit %}
+    <a href="{{ url_for('transactions.create') }}" class="btn btn-success">
+      <i class="bi bi-plus-circle"></i> Novo Lançamento
+    </a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card kpi-card">
+      <div class="kpi-icon bg-red"><i class="bi bi-wallet2"></i></div>
+      <div class="card-body">
+        <small class="text-muted text-uppercase fw-bold" style="letter-spacing:.5px;">Saldo Atual</small>
+        <h3 class="fw-bold mt-2 mb-0" style="color: var(--brand-red);">{{ balance|brl }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card kpi-card">
+      <div class="kpi-icon bg-green"><i class="bi bi-arrow-down-circle"></i></div>
+      <div class="card-body">
+        <small class="text-muted text-uppercase fw-bold" style="letter-spacing:.5px;">Entradas (mês)</small>
+        <h3 class="fw-bold mt-2 mb-0 text-success">{{ month_in|brl }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card kpi-card">
+      <div class="kpi-icon bg-red"><i class="bi bi-arrow-up-circle"></i></div>
+      <div class="card-body">
+        <small class="text-muted text-uppercase fw-bold" style="letter-spacing:.5px;">Saídas (mês)</small>
+        <h3 class="fw-bold mt-2 mb-0" style="color: var(--brand-red);">{{ month_out|brl }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card kpi-card">
+      <div class="kpi-icon bg-gold"><i class="bi bi-hourglass-split"></i></div>
+      <div class="card-body">
+        <small class="text-muted text-uppercase fw-bold" style="letter-spacing:.5px;">Pendentes de Acerto</small>
+        <h3 class="fw-bold mt-2 mb-0" style="color:#8B6500;">{{ pending|length }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><strong>Movimento — Últimos 30 dias</strong></div>
+      <div class="card-body"><canvas id="chartDaily" height="100"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white"><strong>Por Centro de Custo (mês)</strong></div>
+      <div class="card-body"><canvas id="chartCC"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between">
+        <strong>Últimos lançamentos</strong>
+        <a href="{{ url_for('transactions.index') }}" class="small">ver todos →</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead><tr><th>Data</th><th>Descrição</th><th>CC</th><th class="text-end">Valor</th></tr></thead>
+          <tbody>
+            {% for t in last %}
+            <tr>
+              <td>{{ t.date|br_date }}</td>
+              <td>{{ t.description }}</td>
+              <td>{% if t.cost_center.is_ovos %}<span class="badge bg-warning text-dark">OVOS</span>{% else %}{{ t.cost_center.name }}{% endif %}</td>
+              <td class="text-end {% if t.type == 'in' %}text-success{% else %}text-danger{% endif %}">
+                {% if t.type == 'in' %}+{% else %}-{% endif %}{{ t.effective_amount|brl }}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">Nenhum lançamento</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-warning-subtle"><strong><i class="bi bi-hourglass-split"></i> Saídas pendentes de acerto</strong></div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Data</th><th>Descrição</th><th class="text-end">Valor</th><th></th></tr></thead>
+          <tbody>
+            {% for t in pending %}
+            <tr>
+              <td>{{ t.date|br_date }}</td>
+              <td>{{ t.description }}</td>
+              <td class="text-end text-danger">{{ t.amount|brl }}</td>
+              <td>{% if current_user.can_edit %}<a class="btn btn-sm btn-outline-primary" href="{{ url_for('transactions.settle', tx_id=t.id) }}">Acertar</a>{% endif %}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">Nada pendente</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('chartDaily'), {
+  type: 'line',
+  data: {
+    labels: {{ chart_labels|tojson }},
+    datasets: [
+      { label: 'Entradas', data: {{ chart_in|tojson }}, borderColor: '#16a34a', backgroundColor: 'rgba(22,163,74,.12)', tension: .35, fill: true, borderWidth: 3 },
+      { label: 'Saídas',   data: {{ chart_out|tojson }}, borderColor: '#C8102E', backgroundColor: 'rgba(200,16,46,.12)', tension: .35, fill: true, borderWidth: 3 }
+    ]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+
+const ccLabels = {{ cc_data.keys()|list|tojson }};
+const ccIn = [{% for k, v in cc_data.items() %}{{ v['in']|float }}{% if not loop.last %},{% endif %}{% endfor %}];
+const ccOut = [{% for k, v in cc_data.items() %}{{ v['out']|float }}{% if not loop.last %},{% endif %}{% endfor %}];
+new Chart(document.getElementById('chartCC'), {
+  type: 'doughnut',
+  data: {
+    labels: ccLabels,
+    datasets: [{
+      data: ccIn.map((v, i) => v + ccOut[i]),
+      backgroundColor: ['#C8102E', '#F9A825', '#FFD54F', '#8B0000', '#16a34a', '#2B1B0E', '#FFB300'],
+      borderWidth: 2,
+      borderColor: '#fff'
+    }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

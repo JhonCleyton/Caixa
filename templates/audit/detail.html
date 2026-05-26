@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Auditoria #{{ item.id }}{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-shield-check"></i> Registro de Auditoria #{{ item.id }}</h2>
+<a href="{{ url_for('audit.index') }}" class="btn btn-outline-secondary mb-3">← Voltar</a>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Data/Hora</dt><dd class="col-sm-9">{{ item.timestamp|br_dt }}</dd>
+      <dt class="col-sm-3">Usuário</dt><dd class="col-sm-9">{{ item.username or '—' }} (ID {{ item.user_id or '—' }})</dd>
+      <dt class="col-sm-3">IP</dt><dd class="col-sm-9"><code>{{ item.ip or '' }}</code></dd>
+      <dt class="col-sm-3">User-Agent</dt><dd class="col-sm-9"><small>{{ item.user_agent or '' }}</small></dd>
+      <dt class="col-sm-3">Ação</dt><dd class="col-sm-9"><span class="badge bg-primary">{{ item.action }}</span></dd>
+      <dt class="col-sm-3">Entidade</dt><dd class="col-sm-9">{{ item.entity }} {% if item.entity_id %}#{{ item.entity_id }}{% endif %}</dd>
+      <dt class="col-sm-3">Método/Path</dt><dd class="col-sm-9"><code>{{ item.method }} {{ item.path }}</code></dd>
+    </dl>
+  </div>
+</div>
+
+{% if item.details %}
+<div class="card shadow-sm mb-3">
+  <div class="card-header bg-white"><strong>Detalhes</strong></div>
+  <div class="card-body"><pre class="mb-0" style="white-space: pre-wrap;">{{ item.details }}</pre></div>
+</div>
+{% endif %}
+
+{% if item.snapshot %}
+<div class="card shadow-sm">
+  <div class="card-header bg-warning-subtle"><strong>Snapshot (item excluído)</strong></div>
+  <div class="card-body"><pre class="mb-0" style="white-space: pre-wrap;">{{ item.snapshot }}</pre></div>
+</div>
+{% endif %}
+{% endblock %}

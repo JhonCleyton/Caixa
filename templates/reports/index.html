@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Relatórios{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-bar-chart"></i> Relatórios</h2>
+  <div class="btn-group">
+    <a class="btn btn-outline-primary" href="{{ url_for('reports.print_view', **filters) }}" target="_blank">
+      <i class="bi bi-printer"></i> Imprimir
+    </a>
+    <a class="btn btn-outline-success" href="{{ url_for('reports.excel', **filters) }}">
+      <i class="bi bi-file-earmark-excel"></i> Planilha
+    </a>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small">Data inicial</label>
+        <input type="date" name="start" value="{{ filters.get('start','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Data final</label>
+        <input type="date" name="end" value="{{ filters.get('end','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small">Centro de Custo</label>
+        <select name="cost_center_id" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          {% for c in cost_centers %}
+            <option value="{{ c.id }}" {% if filters.get('cost_center_id')|string==c.id|string %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Tipo</label>
+        <select name="type" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          <option value="in" {% if filters.get('type')=='in' %}selected{% endif %}>Entrada</option>
+          <option value="out" {% if filters.get('type')=='out' %}selected{% endif %}>Saída</option>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button class="btn btn-sm btn-primary w-100">Filtrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="card border-success border-start border-4 shadow-sm">
+      <div class="card-body">
+        <small class="text-success">Total Entradas</small>
+        <h4 class="fw-bold text-success mb-0">{{ total_in|brl }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-danger border-start border-4 shadow-sm">
+      <div class="card-body">
+        <small class="text-danger">Total Saídas</small>
+        <h4 class="fw-bold text-danger mb-0">{{ total_out|brl }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-warning border-start border-4 shadow-sm bg-warning-subtle">
+      <div class="card-body">
+        <small><i class="bi bi-egg-fill"></i> Entradas OVOS (destaque)</small>
+        <h4 class="fw-bold mb-0">{{ ovos_in|brl }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-primary border-start border-4 shadow-sm">
+      <div class="card-body">
+        <small>Saldo do período</small>
+        <h4 class="fw-bold text-primary mb-0">{{ (total_in - total_out)|brl }}</h4>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><strong>Por Centro de Custo</strong></div>
+      <div class="card-body"><canvas id="chartCC" height="120"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><strong>Composição de Entradas</strong></div>
+      <div class="card-body"><canvas id="chartOvos" height="120"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white"><strong>Resumo por Centro de Custo</strong></div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead class="table-light"><tr><th>Centro de Custo</th><th class="text-end">Entradas</th><th class="text-end">Saídas</th><th class="text-end">Saldo</th></tr></thead>
+      <tbody>
+        {% for name, v in by_cc.items() %}
+        <tr class="{% if v.is_ovos %}table-warning fw-bold{% endif %}">
+          <td>{% if v.is_ovos %}<i class="bi bi-egg-fill"></i> {% endif %}{{ name }}</td>
+          <td class="text-end text-success">{{ v['in']|brl }}</td>
+          <td class="text-end text-danger">{{ v['out']|brl }}</td>
+          <td class="text-end">{{ (v['in'] - v['out'])|brl }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+new Chart(document.getElementById('chartCC'), {
+  type: 'bar',
+  data: {
+    labels: {{ chart_cc_labels|tojson }},
+    datasets: [
+      { label: 'Entradas', data: {{ chart_cc_in|tojson }}, backgroundColor: '#16a34a', borderRadius: 6 },
+      { label: 'Saídas',   data: {{ chart_cc_out|tojson }}, backgroundColor: '#C8102E', borderRadius: 6 }
+    ]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+new Chart(document.getElementById('chartOvos'), {
+  type: 'pie',
+  data: {
+    labels: ['OVOS (destaque)', 'Outros'],
+    datasets: [{ data: [{{ ovos_in|float }}, {{ other_in|float }}], backgroundColor: ['#F9A825', '#C8102E'], borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: { plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

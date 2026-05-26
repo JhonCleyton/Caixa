@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Auditoria{% endblock %}
+{% block content %}
+<h2 class="mb-3"><i class="bi bi-shield-check"></i> Auditoria</h2>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label small">De</label>
+        <input type="date" name="start" value="{{ filters.get('start','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Até</label>
+        <input type="date" name="end" value="{{ filters.get('end','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Usuário</label>
+        <input name="user" value="{{ filters.get('user','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Ação</label>
+        <select name="action" class="form-select form-select-sm">
+          <option value="">Todas</option>
+          {% for a in actions %}<option value="{{ a }}" {% if filters.get('action')==a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Entidade</label>
+        <select name="entity" class="form-select form-select-sm">
+          <option value="">Todas</option>
+          {% for e in entities %}<option value="{{ e }}" {% if filters.get('entity')==e %}selected{% endif %}>{{ e }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small">ID</label>
+        <input name="entity_id" value="{{ filters.get('entity_id','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small">IP</label>
+        <input name="ip" value="{{ filters.get('ip','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-10">
+        <label class="form-label small">Buscar (detalhes / snapshot / path)</label>
+        <input name="q" value="{{ filters.get('q','') }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button class="btn btn-sm btn-primary w-100"><i class="bi bi-funnel"></i> Filtrar</button>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('audit.index') }}">Limpar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>#</th><th>Quando</th><th>Usuário</th><th>IP</th><th>Ação</th><th>Entidade</th><th>ID</th><th>Método</th><th>Path</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in items %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td><small>{{ r.timestamp|br_dt }}</small></td>
+          <td>{{ r.username or '—' }}</td>
+          <td><code class="small">{{ r.ip or '' }}</code></td>
+          <td><span class="badge bg-info-subtle text-info-emphasis">{{ r.action }}</span></td>
+          <td>{{ r.entity or '' }}</td>
+          <td>{{ r.entity_id or '' }}</td>
+          <td><small>{{ r.method or '' }}</small></td>
+          <td><small class="text-muted">{{ r.path or '' }}</small></td>
+          <td><a href="{{ url_for('audit.detail', log_id=r.id) }}" class="btn btn-sm btn-outline-primary">Detalhes</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">Sem registros</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-3">
+  <ul class="pagination justify-content-center">
+    {% for p in range(1, pagination.pages + 1) %}
+      <li class="page-item {% if p==pagination.page %}active{% endif %}">
+        <a class="page-link" href="?{% for k,v in filters.items() if k != 'page' %}{{ k }}={{ v }}&{% endfor %}page={{ p }}">{{ p }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

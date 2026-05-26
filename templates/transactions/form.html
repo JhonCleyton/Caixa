@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{% if item %}Editar{% else %}Novo{% endif %} Lançamento{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">
+    <i class="bi bi-{% if item %}pencil{% else %}plus-circle{% endif %}"></i>
+    {% if item %}Editar{% else %}Novo{% endif %} Lançamento
+  </h2>
+  <a href="{{ url_for('transactions.index') }}" class="btn btn-outline-secondary">← Voltar</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <div class="col-md-3">
+        <label class="form-label">Data <span class="text-danger">*</span></label>
+        <input type="date" name="date" class="form-control" required
+               value="{{ item.date.isoformat() if item and item.date else '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Tipo <span class="text-danger">*</span></label>
+        <select name="type" class="form-select" required {% if item %}disabled{% endif %} id="type-select">
+          <option value="in" {% if item and item.type=='in' %}selected{% endif %}>Entrada</option>
+          <option value="out" {% if item and item.type=='out' %}selected{% endif %}>Saída</option>
+        </select>
+        {% if item %}<input type="hidden" name="type" value="{{ item.type }}">{% endif %}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Centro de Custo <span class="text-danger">*</span></label>
+        <select name="cost_center_id" class="form-select" required>
+          {% for c in cost_centers %}
+            <option value="{{ c.id }}" {% if item and item.cost_center_id==c.id %}selected{% endif %}>{{ c.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Valor <span class="text-danger">*</span></label>
+        <input type="text" name="amount" class="form-control money" required
+               value="{{ item.amount if item else '' }}" placeholder="0,00">
+      </div>
+      <div class="col-md-12">
+        <label class="form-label">Descrição <span class="text-danger">*</span></label>
+        <input type="text" name="description" class="form-control" required maxlength="255"
+               value="{{ item.description if item else '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Emissão</label>
+        <input type="date" name="issue_date" class="form-control"
+               value="{{ item.issue_date.isoformat() if item and item.issue_date else '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">NF</label>
+        <input type="text" name="nf" class="form-control" value="{{ item.nf or '' if item else '' }}">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Ordem de Compra</label>
+        <input type="text" name="purchase_order" class="form-control" value="{{ item.purchase_order or '' if item else '' }}">
+      </div>
+      <div class="col-md-3 d-flex align-items-end" id="settlement-wrapper">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" name="needs_settlement" id="needs_settlement"
+                 {% if item and item.needs_settlement %}checked{% endif %}>
+          <label class="form-check-label" for="needs_settlement">
+            <strong>Acerto de contas</strong>
+            <small class="d-block text-muted">Saída a finalizar depois</small>
+          </label>
+        </div>
+      </div>
+      <div class="col-md-12">
+        <label class="form-label">Observações</label>
+        <textarea name="notes" class="form-control" rows="3">{{ item.notes or '' if item else '' }}</textarea>
+      </div>
+      <div class="col-md-12">
+        <button class="btn btn-primary"><i class="bi bi-save"></i> Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleSettlement() {
+  const t = document.getElementById('type-select').value;
+  document.getElementById('settlement-wrapper').style.display = (t === 'out') ? '' : 'none';
+}
+document.getElementById('type-select').addEventListener('change', toggleSettlement);
+toggleSettlement();
+</script>
+{% endblock %}
